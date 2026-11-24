@@ -3,6 +3,7 @@ import "@polymer/paper-button/paper-button.js";
 import "tangy-form/input/tangy-audio-recording.js";
 import "tangy-form/input/tangy-checkbox.js";
 import { TangyBaseWidget } from "../tangy-base-widget.js";
+import { recordingLengthOptions, maxDurationAttribute } from "../recording-length-fields.js";
 
 class TangyAudioRecordingWidget extends TangyBaseWidget {
   get claimElement() {
@@ -31,7 +32,9 @@ class TangyAudioRecordingWidget extends TangyBaseWidget {
       ...this.upcastUnimplementedAttributes(config, element),
       ...element.getProps(),
       // Use the attribute if it exists, otherwise fall back to the default from config
-      minDuration: element.hasAttribute("min-duration") ? element.getAttribute("min-duration") : ''
+      minDuration: element.hasAttribute("min-duration") ? element.getAttribute("min-duration") : '',
+      maxDuration: element.getAttribute("max-duration") || '',
+      background: element.hasAttribute("background")
     };
   }
 
@@ -47,6 +50,8 @@ class TangyAudioRecordingWidget extends TangyBaseWidget {
         ${this.downcastAdvancedAttributes(config)}
         ${this.downcastUnimplementedAttributes(config)}
         ${minDurationAttr}
+        ${maxDurationAttribute(config.maxDuration)}
+        ${config.background ? 'background' : ''}
       >
       </tangy-audio-recording>
     `;
@@ -58,6 +63,8 @@ class TangyAudioRecordingWidget extends TangyBaseWidget {
       <tr><td><strong>Variable Name:</strong></td><td>${config.name}</td></tr>
       <tr><td><strong>Required:</strong></td><td>${config.required}</td></tr>
       <tr><td><strong>Min Duration:</strong></td><td>${config.minDuration}s</td></tr>
+      <tr><td><strong>Max Length:</strong></td><td>${config.maxDuration ? `${config.maxDuration / 60} min` : 'Default'}</td></tr>
+      <tr><td><strong>Background:</strong></td><td>${!!config.background}</td></tr>
       <tr><td><strong>Disabled:</strong></td><td>${config.disabled}</td></tr>
       <tr><td><strong>Hidden:</strong></td><td>${config.hidden}</td></tr>
     </table>
@@ -99,6 +106,13 @@ class TangyAudioRecordingWidget extends TangyBaseWidget {
                     value="${config.minDuration}" 
                     type="number">
                   </tangy-input>
+                  <tangy-select name="maxDuration" label="Max length"
+                    hint-text="The max length sets the quality. The recording stops by itself at this length."
+                    value="${config.maxDuration || ''}">
+                    ${recordingLengthOptions('audio', config.maxDuration)}
+                  </tangy-select>
+                  <tangy-checkbox name="background" ${config.background ? 'value="on"' : ''}
+                    hint-text="Records the whole form from the moment this question is shown, with no buttons. It stops when the form is finished or closed. A resumed form records a new part.">Record in the background</tangy-checkbox>
                 </div>
                 <div>
                   ${this.renderEditConditionalAttributes(config)}
@@ -126,7 +140,9 @@ class TangyAudioRecordingWidget extends TangyBaseWidget {
       ...this.onSubmitValidationAttributes(config, formEl),
       ...this.onSubmitAdvancedAttributes(config, formEl),
       ...this.onSubmitUnimplementedAttributes(config, formEl),
-      minDuration: (minDurInput !== '' && !isNaN(minDurInput)) ? parseInt(minDurInput) : ''
+      minDuration: (minDurInput !== '' && !isNaN(minDurInput)) ? parseInt(minDurInput) : '',
+      maxDuration: formEl.querySelector('tangy-select[name="maxDuration"]').value || '',
+      background: formEl.values['background'] === 'on'
     };
   }
 }

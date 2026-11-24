@@ -3,6 +3,7 @@ import "@polymer/paper-button/paper-button.js";
 import "tangy-form/input/tangy-video-capture.js";
 import "tangy-form/input/tangy-checkbox.js";
 import { TangyBaseWidget } from "../tangy-base-widget.js";
+import { recordingLengthOptions, maxDurationAttribute } from "../recording-length-fields.js";
 
 class TangyVideoCaptureWidget extends TangyBaseWidget {
   get claimElement() {
@@ -18,9 +19,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       ...this.defaultConfigAdvancedAttributes(),
       ...this.defaultConfigUnimplementedAttributes(),
       codec: 'video/webm;codecs=vp9,opus',
-      videoWidth: 1280,
-      videoHeight: 720
-      
+      maxDuration: ''
     };
   }
 
@@ -33,6 +32,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       ...this.upcastAdvancedAttributes(config, element),
       ...this.upcastUnimplementedAttributes(config, element),
       ...element.getProps(),
+      maxDuration: element.getAttribute('max-duration') || '',
       // frontCamera: element.hasAttribute('front-camera'),
       // noVideoConstraints: element.hasAttribute('no-video-constraints'),
     };
@@ -51,8 +51,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
         ${config.recordAudio ? 'record-audio' : ""}
         ${config.noVideoConstraints ? 'no-video-constraints' : ""}
         ${config.codec ? `codec="${config.codec}"` : ""}
-        ${config.videoWidth ? `video-width="${config.videoWidth}"` : ""}
-        ${config.videoHeight ? `video-height="${config.videoHeight}"` : ""}
+        ${maxDurationAttribute(config.maxDuration)}
       >
       </tangy-video-capture>
     `;
@@ -69,8 +68,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       <tr><td><strong>RecordAudio:</strong></td><td>${config.recordAudio}</td></tr>
       <tr><td><strong>No Video Constraints:</strong></td><td>${config.noVideoConstraints}</td></tr>
       <tr><td><strong>Codec:</strong></td><td>${config.codec}</td></tr>
-      <tr><td><strong>Video Width:</strong></td><td>${config.videoWidth}</td></tr>
-      <tr><td><strong>Video Height:</strong></td><td>${config.videoHeight}</td></tr>
+      <tr><td><strong>Max Length:</strong></td><td>${config.maxDuration ? `${config.maxDuration / 60} min` : 'Default (5 min)'}</td></tr>
     </table>
     <hr/>
     `;
@@ -100,11 +98,10 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       <div>
       <h4>Defaults:</h4>
         <ul>
-          <li>noVideoConstraints: Default width (1280) and height (720), uses whatever camera device chooses. Overrides frontCamera property.</li>
+          <li>noVideoConstraints: uses whatever camera the device chooses. Overrides frontCamera property.</li>
           <li>frontCamera: false</li>
           <li>codec: 'video/webm;codecs=vp9,opus'</li>
-          <li>videoWidth: 1280</li>
-          <li>videoHeight: 720</li>
+          <li>Max length: 5 minutes. The max length sets the resolution and quality.</li>
         </ul>
       </div>
       <tangy-form id="tangy-video-capture">
@@ -136,12 +133,11 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
                   <tangy-input name="codec" type="string" inner-label="Video codec." value="${
         config.codec
     }"></tangy-input>
-                  <tangy-input name="video-width" type="number" inner-label="Video width." value="${
-        config.videoWidth
-    }"></tangy-input>
-                  <tangy-input name="video-height" type="number" inner-label="Video hight." value="${
-        config.videoHeight
-    }"></tangy-input>
+                  <tangy-select name="maxDuration" label="Max length"
+                    hint-text="The max length sets the resolution and quality. The recording stops by itself at this length."
+                    value="${config.maxDuration || ''}">
+                    ${recordingLengthOptions('video', config.maxDuration)}
+                  </tangy-select>
                 </div>
                 <div>
                   ${this.renderEditConditionalAttributes(config)}
@@ -171,8 +167,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       frontCamera: !!formEl.inputs.find(e=>e.name==='front-camera').value,
       recordAudio: !!formEl.inputs.find(e=>e.name==='record-audio').value,
       codec: formEl.values["codec"],
-      videoWidth: formEl.values["video-width"],
-      videoHeight: formEl.values["video-height"]
+      maxDuration: formEl.querySelector('tangy-select[name="maxDuration"]').value || ''
     };
   }
 }

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+- Feature: audio recording and video capture get a **Max length** field (5, 15, 30 or 60 minutes). Each option shows the quality it records at and its largest file, for example "15 minutes: 32 kbps (48 kHz), up to 3.6 MB". Audio recording also gets **Record in the background**. Video capture no longer has Video width and Video height fields: the max length sets the resolution. Needs the tangy-form release that ships `util/recording-tiers.js` and `max-duration`.
+
 ## v7.24.1
 
 - Consent widget: the edit dialog notes that the consent input belongs alone on its own section, because tapping No ends and submits the form.
