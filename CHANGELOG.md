@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Feature: audio recording and video capture get a **Max length** field (5, 15, 30 or 60 minutes). Each option shows the quality it records at and its largest file, for example "15 minutes: 32 kbps (48 kHz), up to 3.6 MB". Audio recording also gets **Record in the background**. Video capture no longer has Video width and Video height fields: the max length sets the resolution. Needs the tangy-form release that ships `util/recording-tiers.js` and `max-duration`.
+- Video capture no longer shows the **Video codec** field: it was too technical for form builders. New questions record WebM (VP9 video, Opus audio). A form that already sets a `codec` keeps it when the question is saved.
 
 ## v7.24.1
 

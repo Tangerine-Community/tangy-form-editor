@@ -100,7 +100,6 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
         <ul>
           <li>noVideoConstraints: uses whatever camera the device chooses. Overrides frontCamera property.</li>
           <li>frontCamera: false</li>
-          <li>codec: 'video/webm;codecs=vp9,opus'</li>
           <li>Max length: 5 minutes. The max length sets the resolution and quality.</li>
         </ul>
       </div>
@@ -130,9 +129,6 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
                       ${config.recordAudio ? 'value="on"' : ''}>Record Audio
                   </tangy-toggle>
                   
-                  <tangy-input name="codec" type="string" inner-label="Video codec." value="${
-        config.codec
-    }"></tangy-input>
                   <tangy-select name="maxDuration" label="Max length"
                     hint-text="The max length sets the resolution and quality. The recording stops by itself at this length."
                     value="${config.maxDuration || ''}">
@@ -166,7 +162,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       noVideoConstraints: !!formEl.inputs.find(e=>e.name==='no-video-constraints').value,
       frontCamera: !!formEl.inputs.find(e=>e.name==='front-camera').value,
       recordAudio: !!formEl.inputs.find(e=>e.name==='record-audio').value,
-      codec: formEl.values["codec"],
+      codec: config.codec,
       maxDuration: formEl.querySelector('tangy-select[name="maxDuration"]').value || ''
     };
   }
