@@ -3,6 +3,7 @@ import "@polymer/paper-button/paper-button.js";
 import "tangy-form/input/tangy-photo-capture.js";
 import "tangy-form/input/tangy-checkbox.js";
 import { TangyBaseWidget } from "../tangy-base-widget.js";
+import { photoSizeOptions, photoSizeAttributes } from "../photo-size-fields.js";
 
 class TangyPhotoCaptureWidget extends TangyBaseWidget {
   get claimElement() {
@@ -18,7 +19,8 @@ class TangyPhotoCaptureWidget extends TangyBaseWidget {
       ...this.defaultConfigAdvancedAttributes(),
       ...this.defaultConfigUnimplementedAttributes(),
       hideOutput: false,
-      maxSizeInKb: 512
+      photoSize: 'small',
+      maxSizeInKb: ''
     };
   }
 
@@ -32,6 +34,9 @@ class TangyPhotoCaptureWidget extends TangyBaseWidget {
       ...this.upcastUnimplementedAttributes(config, element),
       ...element.getProps(),
       hideOutput: element.hasAttribute('hide-output'),
+      // From the markup, not the element's properties: an older tangy-form reflects a default size.
+      photoSize: element.getAttribute('photo-size') || '',
+      maxSizeInKb: element.getAttribute('max-size-in-kb') || '',
     };
   }
 
@@ -45,7 +50,7 @@ class TangyPhotoCaptureWidget extends TangyBaseWidget {
         ${this.downcastAdvancedAttributes(config)}
         ${this.downcastUnimplementedAttributes(config)}
         ${config.hideOutput ? 'hide-output' : ""}
-        ${config.maxSizeInKb ? `max-size-in-kb="${config.maxSizeInKb}"` : ""}
+        ${photoSizeAttributes(config)}
       >
       </tangy-photo-capture>
     `;
@@ -59,7 +64,7 @@ class TangyPhotoCaptureWidget extends TangyBaseWidget {
       <tr><td><strong>Disabled:</strong></td><td>${config.disabled}</td></tr>
       <tr><td><strong>Hidden:</strong></td><td>${config.hidden}</td></tr>
       <tr><td><strong>HideOutput:</strong></td><td>${config.hideOutput}</td></tr>
-      <tr><td><strong>maxSizeInKb:</strong></td><td>${config.maxSizeInKb}</td></tr>
+      <tr><td><strong>Photo size:</strong></td><td>${config.photoSize || (config.maxSizeInKb ? `${config.maxSizeInKb} px` : 'small')}</td></tr>
     </table>
     <hr/>
     `;
@@ -85,7 +90,7 @@ class TangyPhotoCaptureWidget extends TangyBaseWidget {
       on a small number of tablets running Android 9 and 10. It is currently preset to use the rear camera. 
       Also be aware that using photo capture on a tablet has an impact on sync time. 
       Image data is large and can cause a significant delay when uploading to the server.
-      By default, this element saves to the database. If the deployment target is APK, you may use \`mediaFileStorageLocation:"file"\` in app-config.json to save images as files instead of saving to the database.</h3>
+      Photos are saved as media files, not in the database. Photo size sets the longest side: Small 640 px, Medium 1280 px, High 1920 px; a larger size is sharper and slower to sync.</h3>
       <tangy-form id="tangy-photo-capture">
         <tangy-form-item>
           <template>
@@ -99,9 +104,9 @@ class TangyPhotoCaptureWidget extends TangyBaseWidget {
                 <div>
                   ${this.renderEditCoreAttributes(config)}
                   ${this.renderEditQuestionAttributes(config)}
-                  <tangy-input name="max-size-in-kb" type="number" inner-label="Maximum size in kb" value="${
-                      config.maxSizeInKb
-                  }"></tangy-input>
+                  <tangy-select name="photoSize" label="Photo size" value="${config.photoSize || (config.maxSizeInKb ? '' : 'small')}">
+                    ${photoSizeOptions(config.photoSize, config.maxSizeInKb)}
+                  </tangy-select>
                   <tangy-toggle name="hideOutput" help-text="Hide the data output scanned from the Photo Capture widget. This may be useful if you are using a format such as JSON and parsing it out into other items." ${
         config.hideOutput ? 'value="on"' : ''
     }>Hide output</tangy-toggle>
@@ -131,7 +136,9 @@ class TangyPhotoCaptureWidget extends TangyBaseWidget {
       ...this.onSubmitAdvancedAttributes(config, formEl),
       ...this.onSubmitUnimplementedAttributes(config, formEl),
       hideOutput: formEl.values.hideOutput === 'on' ? true : false,
-      maxSizeInKb: formEl.values["max-size-in-kb"]
+      photoSize: formEl.querySelector('tangy-select[name="photoSize"]').value || '',
+      // Kept only while no size is chosen (an older question's "Current" size).
+      maxSizeInKb: formEl.querySelector('tangy-select[name="photoSize"]').value ? '' : config.maxSizeInKb
     };
   }
 }
