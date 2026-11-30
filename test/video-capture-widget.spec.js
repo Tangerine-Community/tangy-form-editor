@@ -91,6 +91,12 @@ suite('tangy-video-capture-widget camera', () => {
     assert.include(html, 'Front-facing camera (films the person holding the tablet):')
   })
 
+  test('the edit card has no APK-only warning, video now works on the PWA too', async () => {
+    const el = widget()
+    await openEdit(el)
+    assert.notInclude(el.shadowRoot.innerHTML, 'only works on APK')
+  })
+
   test('saving drops no-video-constraints from an older form', async () => {
     const el = widget(' no-video-constraints')
     await submit(await openEdit(el))
