@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Video capture: the camera switch is now **Use front-facing camera to film the person holding the tablet**, off by default (the back camera films away from the user). The **No Video Constraints** switch is gone; saving an older question that had it removes it (functional change: such a question now uses the back or front camera as set, falling back to any camera when that one is missing). Needs the tangy-form fix that lets front-camera be turned off.
+
 - Feature: photo capture gets a **Photo size** field: Small (640 px), Medium (1280 px), High (1920 px), longest side. New questions are Small. The "Maximum size in kb" field is gone (it was the longest side in pixels); an older question that set it shows "Current: N px" and keeps it until another size is chosen. Needs the tangy-form release that ships `photo-size`.
 
 - Feature: audio recording and video capture get a **Max length** field (5, 15, 30 or 60 minutes). Each option shows the quality it records at and its largest file, for example "15 minutes: 32 kbps (48 kHz), up to 3.6 MB". Audio recording also gets **Record in the background**. Video capture no longer has Video width and Video height fields: the max length sets the resolution. Needs the tangy-form release that ships `util/recording-tiers.js` and `max-duration`.

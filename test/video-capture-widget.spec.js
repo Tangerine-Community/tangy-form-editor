@@ -57,3 +57,37 @@ suite('tangy-video-capture-widget codec', () => {
     assert.equal(el.querySelector('tangy-video-capture').getAttribute('codec'), 'video/webm;codecs=vp8,opus')
   })
 })
+
+suite('tangy-video-capture-widget camera', () => {
+  suiteSetup(() => { navigator.mediaDevices.getUserMedia = () => new Promise(() => {}) })
+  teardown(() => { stamped.forEach((host) => host.remove()); stamped = [] })
+
+  const widget = (attrs = '') =>
+    mount(`<tangy-video-capture-widget><tangy-video-capture name="v1"${attrs}></tangy-video-capture></tangy-video-capture-widget>`)
+
+  test('the edit card has no No Video Constraints field', async () => {
+    const formItem = await openEdit(widget())
+    assert.equal(formItem.querySelectorAll('[name=no-video-constraints]').length, 0)
+  })
+
+  test('the camera switch names the person holding the tablet and is off by default', async () => {
+    const formItem = await openEdit(widget())
+    const toggle = formItem.querySelector('[name=front-camera]')
+    assert.include(toggle.textContent, 'Use front-facing camera to film the person holding the tablet')
+    assert.notOk(toggle.value)
+  })
+
+  test('switching the front camera off and saving removes it from the form', async () => {
+    const el = widget(' front-camera')
+    const formItem = await openEdit(el)
+    formItem.querySelector('[name=front-camera]').value = ''
+    await submit(formItem)
+    assert.isFalse(el.querySelector('tangy-video-capture').hasAttribute('front-camera'))
+  })
+
+  test('saving drops no-video-constraints from an older form', async () => {
+    const el = widget(' no-video-constraints')
+    await submit(await openEdit(el))
+    assert.isFalse(el.querySelector('tangy-video-capture').hasAttribute('no-video-constraints'))
+  })
+})

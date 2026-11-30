@@ -98,8 +98,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       <div>
       <h4>Defaults:</h4>
         <ul>
-          <li>noVideoConstraints: uses whatever camera the device chooses. Overrides frontCamera property.</li>
-          <li>frontCamera: false</li>
+          <li>Camera: the back camera, filming away from the person holding the tablet.</li>
           <li>Max length: 5 minutes. The max length sets the resolution and quality.</li>
         </ul>
       </div>
@@ -117,12 +116,8 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
                   ${this.renderEditCoreAttributes(config)}
                   ${this.renderEditQuestionAttributes(config)}
                   
-                  <tangy-toggle name="no-video-constraints" help-text="Use the default settings. (default: false)"
-                      ${config.noVideoConstraints ? 'value="on"' : ''}>No Video Constraints
-                  </tangy-toggle>
-                  
-                  <tangy-toggle name="front-camera" help-text="Use the front camera? (default: false)"
-                      ${config.frontCamera ? 'value="on"' : ''}>Use front camera
+                  <tangy-toggle name="front-camera" help-text="Off: the back camera films away from you. (default: off)"
+                      ${config.frontCamera ? 'value="on"' : ''}>Use front-facing camera to film the person holding the tablet
                   </tangy-toggle>
 
                   <tangy-toggle name="record-audio" help-text="Record Audio? (default: false)"
@@ -159,7 +154,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       ...this.onSubmitValidationAttributes(config, formEl),
       ...this.onSubmitAdvancedAttributes(config, formEl),
       ...this.onSubmitUnimplementedAttributes(config, formEl),
-      noVideoConstraints: !!formEl.inputs.find(e=>e.name==='no-video-constraints').value,
+      noVideoConstraints: false,
       frontCamera: !!formEl.inputs.find(e=>e.name==='front-camera').value,
       recordAudio: !!formEl.inputs.find(e=>e.name==='record-audio').value,
       codec: config.codec,
