@@ -64,9 +64,8 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       <tr><td><strong>Required:</strong></td><td>${config.required}</td></tr>
       <tr><td><strong>Disabled:</strong></td><td>${config.disabled}</td></tr>
       <tr><td><strong>Hidden:</strong></td><td>${config.hidden}</td></tr>
-      <tr><td><strong>Front Camera:</strong></td><td>${config.frontCamera}</td></tr>
+      <tr><td><strong>Front-facing camera (films the person holding the tablet):</strong></td><td>${config.frontCamera}</td></tr>
       <tr><td><strong>RecordAudio:</strong></td><td>${config.recordAudio}</td></tr>
-      <tr><td><strong>No Video Constraints:</strong></td><td>${config.noVideoConstraints}</td></tr>
       <tr><td><strong>Codec:</strong></td><td>${config.codec}</td></tr>
       <tr><td><strong>Max Length:</strong></td><td>${config.maxDuration ? `${config.maxDuration / 60} min` : 'Default (5 min)'}</td></tr>
     </table>

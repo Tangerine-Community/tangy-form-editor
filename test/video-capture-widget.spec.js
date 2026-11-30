@@ -85,6 +85,12 @@ suite('tangy-video-capture-widget camera', () => {
     assert.isFalse(el.querySelector('tangy-video-capture').hasAttribute('front-camera'))
   })
 
+  test('the print view names the camera switch and has no No Video Constraints row', () => {
+    const html = document.createElement('tangy-video-capture-widget').renderPrint({ frontCamera: false })
+    assert.notInclude(html, 'No Video Constraints')
+    assert.include(html, 'Front-facing camera (films the person holding the tablet):')
+  })
+
   test('saving drops no-video-constraints from an older form', async () => {
     const el = widget(' no-video-constraints')
     await submit(await openEdit(el))
