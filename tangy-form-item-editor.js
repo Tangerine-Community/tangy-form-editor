@@ -1,6 +1,7 @@
 import { html, PolymerElement } from "@polymer/polymer/polymer-element.js";
 import "./tangy-widgets.js";
 import "./tangy-form-condensed-editor.js";
+import { escapeHtml } from "./attribute-text.js";
 import '@polymer/paper-toggle-button/paper-toggle-button.js'
 
 class TangyFormItemEditor extends PolymerElement {
@@ -236,7 +237,7 @@ class TangyFormItemEditor extends PolymerElement {
         
       <tangy-form-condensed-editor 
         files-endpoint="${this.filesEndpoint}" 
-        location-lists-metadata='${JSON.stringify(this.locationListsMetadata)}'
+        location-lists-metadata='${escapeHtml(JSON.stringify(this.locationListsMetadata))}'
         ${this.hideSkipIf ? `hide-skip-if` : ""}
         ${this.hideShowIf ? `hide-show-if` : ""}
       >

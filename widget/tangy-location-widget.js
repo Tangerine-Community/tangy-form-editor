@@ -3,6 +3,7 @@ import "@polymer/paper-button/paper-button.js";
 import "tangy-form/input/tangy-location.js";
 import "tangy-form/input/tangy-checkbox.js";
 import { TangyBaseWidget } from "../tangy-base-widget.js";
+import { escapeHtml } from "../attribute-text.js";
 
 class TangyLocationWidget extends TangyBaseWidget {
 
@@ -50,10 +51,10 @@ class TangyLocationWidget extends TangyBaseWidget {
         ${this.downcastValidationAttributes(config)}
         ${this.downcastAdvancedAttributes(config)}
         ${this.downcastUnimplementedAttributes(config)}
-        show-levels="${config.showLevels}"
+        show-levels="${escapeHtml(config.showLevels)}"
         ${config.filterByGlobal ? "filter-by-global" : ""}
         ${config.showMetaData ? "show-meta-data" : ""}
-        location-src=${config.locationSrc}
+        location-src="${escapeHtml(config.locationSrc)}"
       >
         ${config.metaDataTemplate}
       </tangy-location>
@@ -63,7 +64,7 @@ class TangyLocationWidget extends TangyBaseWidget {
   renderPrint(config) {
     return `
     <table>
-      <tr><td><strong>Location Levels:</strong></td><td>${config.showLevels}</td></tr>
+      <tr><td><strong>Location Levels:</strong></td><td>${escapeHtml(config.showLevels)}</td></tr>
       <tr><td><strong>Variable Name:</strong></td><td>${config.name}</td></tr>
       <tr><td><strong>Label:</strong></td><td>${config.label}</td></tr>
       <tr><td><strong>Hint:</strong></td><td>${config.hintText}</td></tr>
@@ -106,14 +107,14 @@ class TangyLocationWidget extends TangyBaseWidget {
                     <h3>Select the location list to use for this input</h3>
                     <div>The Default Location List will be used if none is selected</div>
                     <div>Changing the list will clear the entry for Filter by Location</div>
-                    <tangy-select class="location-src-select" name="location-src" value="${config.locationSrc}">
+                    <tangy-select class="location-src-select" name="location-src" value="${escapeHtml(config.locationSrc)}">
                       ${this.renderLocationSourceOptions()}
                     </tangy-select>
                   </div>
                   <div class="container">
                     <h3>Select the checkboxes below to limit the levels that will appear in the list</h3>
                     <div>If none are selected, all levels will appear in the list</div>
-                    <tangy-checkboxes class="show-levels-checkboxes" name="showLevels" value='${this.getShowLevelTangyCheckboxesValue()}'>
+                    <tangy-checkboxes class="show-levels-checkboxes" name="showLevels" value='${escapeHtml(this.getShowLevelTangyCheckboxesValue())}'>
                       ${this.renderShowLevelsOptions()}
                     </tangy-checkboxes>
                   </div>
@@ -162,7 +163,7 @@ class TangyLocationWidget extends TangyBaseWidget {
     if (locationListsMetadata) {
       for (let location of locationListsMetadata) {
         options = `${options}
-        <option value="${this.getLocationAssetsPath(location)}">${location.name}</option>`
+        <option value="${escapeHtml(this.getLocationAssetsPath(location))}">${escapeHtml(location.name)}</option>`
       }
     }
     return options;
@@ -177,7 +178,7 @@ class TangyLocationWidget extends TangyBaseWidget {
       if (locationList) {
         for (let level of locationList.locationsLevels) {
             options = `${options}
-            <option value="${level}">${level}</option>`
+            <option value="${escapeHtml(level)}">${escapeHtml(level)}</option>`
         }
       }
     }

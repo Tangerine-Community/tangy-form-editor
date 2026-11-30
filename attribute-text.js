@@ -7,6 +7,13 @@ export function cleanText(value) {
   return word === 'undefined' || word === 'null' ? '' : text
 }
 
+// Text as markup that reads back as the same text, in element content or in a quoted attribute
+// of either quote style. For values the author did not type, such as location-list metadata.
+export function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
+
 // `name="text"`, or nothing at all when there is no text to write. `&` then `"` are escaped so
 // the text can never end the attribute early (an image path like images/a"b.png garbled the form).
 export function textAttribute(name, value) {

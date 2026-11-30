@@ -6,6 +6,7 @@ import "@material/mwc-icon"
 import 'juicy-ace-editor/juicy-ace-editor-module.js'
 import 'dr-niels-paper-expansion-panel/paper-expansion-panel.js'
 import { tangyFormEditorReducer } from './tangy-form-editor-reducer.js'
+import { escapeHtml } from './attribute-text.js'
 import './tangy-form-item-editor.js'
 import './tangy-form-html-editor.js'
 import './tangy-code.js'
@@ -586,7 +587,7 @@ class TangyFormEditor extends PolymerElement {
       this.innerHTML = `
         <tangy-form-item-editor
           files-endpoint="${this.filesEndpoint}"
-          location-lists-metadata='${JSON.stringify(this.locationListsMetadata)}'
+          location-lists-metadata='${escapeHtml(JSON.stringify(this.locationListsMetadata))}'
           ${this.hideSkipIf ? `hide-skip-if` : ''}
           ${this.hideShowIf ? `hide-show-if` : ''}
         >
