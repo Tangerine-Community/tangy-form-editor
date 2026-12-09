@@ -189,6 +189,7 @@ class TangyFormEditor extends PolymerElement {
         ${state.form.fullscreenInline ? ` fullscreen-inline` : ''}
         fullscreen-nav-align="${state.form.fullscreenNavAlign === 'bottom' ? `bottom` : 'top'}"
         ${state.form.recordItemFirstOpenTimes ? ` record-item-first-open-times` : ''}
+        ${state.form.recordResponseTimes ? ` record-response-times` : ''}
         on-open="
           ${state.form.onOpen}
         "
@@ -275,6 +276,7 @@ class TangyFormEditor extends PolymerElement {
              ? 'top' 
              : 'bottom',
            recordItemFirstOpenTimes: template.content.querySelector('tangy-form').hasAttribute('record-item-first-open-times'),
+           recordResponseTimes: template.content.querySelector('tangy-form').hasAttribute('record-response-times'),
            exitClicks: template.content.querySelector('tangy-form').hasAttribute('exit-clicks')
             ? template.content.querySelector('tangy-form').getAttribute('exit-clicks')
             : '',
@@ -405,6 +407,9 @@ class TangyFormEditor extends PolymerElement {
           <paper-checkbox style="margin:15px;" id="record-item-first-open-times-checkbox" ${
             state.form.recordItemFirstOpenTimes ? 'checked' : ''
           }>${t('Enable recording "first opened time" on all sections')}</paper-checkbox><br>
+          <paper-checkbox style="margin:15px;" id="record-response-times-checkbox" ${
+            state.form.recordResponseTimes ? 'checked' : ''
+          }>${t('Record response times')}</paper-checkbox><br>
           <paper-checkbox style="margin:15px;" id="open-in-fullscreen-checkbox" ${
             state.form.openInFullscreen ? 'checked' : ''
           }>${t('Open in fullscreen mode')}</paper-checkbox><br>
@@ -643,6 +648,7 @@ class TangyFormEditor extends PolymerElement {
       fullscreenInline: this.$.container.querySelector('#fullscreen-inline-checkbox').hasAttribute('checked'),
       fullscreenNavAlign: this.$.container.querySelector('#fullscreen-nav-align-select').value,
       recordItemFirstOpenTimes: this.$.container.querySelector('#record-item-first-open-times-checkbox').hasAttribute('checked'),
+      recordResponseTimes: this.$.container.querySelector('#record-response-times-checkbox').hasAttribute('checked'),
       onOpen: this.shadowRoot.querySelector('#on-open-editor juicy-ace-editor').value.replace(/"/g, '&#34;'),
       onChange: this.shadowRoot.querySelector('#on-change-editor juicy-ace-editor').value.replace(/"/g, '&#34;'),
       onSubmit: this.shadowRoot.querySelector('#on-submit-editor juicy-ace-editor').value.replace(/"/g, '&#34;'),
