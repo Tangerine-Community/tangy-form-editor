@@ -48,6 +48,17 @@ suite('tangy-location-widget metadata template', () => {
     assert.equal(el.upcast({}, el.querySelector('tangy-location')).metaDataTemplate, TEMPLATE)
   })
 
+  test('a template with quotes and markup reopens whole in the Metadata Labels field', async () => {
+    const quoted = 'Say "hi" & \'bye\' <b>${label}</b>'
+    const el = widget('')
+    await frames()
+    el._config = { ...el._config, metaDataTemplate: quoted }
+    el.shadowRoot.querySelector('#edit-button').click()
+    await frames()
+    const input = el.shadowRoot.querySelector('tangy-form-item tangy-input[name=meta-data-template]')
+    assert.equal(input.getAttribute('value'), quoted)
+  })
+
   test('the Metadata Labels field shows a ${label} (${id}) example', async () => {
     const el = widget('')
     await frames()

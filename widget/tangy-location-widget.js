@@ -124,7 +124,7 @@ class TangyLocationWidget extends TangyBaseWidget {
                     <tangy-checkbox name="show-meta-data" ${
                       config.showMetaData ? 'value="on"' : ""
                     }>show meta-data</tangy-checkbox>
-                    <tangy-input name="meta-data-template" label="Metadata Labels" inner-label="e.g. \${label} (\${id}) Lat: \${latitude}" value="${config.metaDataTemplate}"></tangy-input>
+                    <tangy-input name="meta-data-template" label="Metadata Labels" inner-label="e.g. \${label} (\${id}) Lat: \${latitude}" value="${escapeHtml(config.metaDataTemplate)}"></tangy-input>
                   </div>
                   <div class="container">
                     <h3>Check the box to filter the list by the user profile</h3>
