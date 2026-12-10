@@ -161,7 +161,8 @@ class TangyFormEditor extends PolymerElement {
       showPreview: {
         type: Boolean,
         value: false,
-        reflectToAttribute: true
+        reflectToAttribute: true,
+        observer: 'renderPreview'
       },
       categories: {
         type: Array,
@@ -565,17 +566,7 @@ class TangyFormEditor extends PolymerElement {
       this.$.container
         .querySelector('.form-html-edit')
         .addEventListener('click', this.onFormHtmlEditClick.bind(this))
-      if (!state.form.openInFullscreen && !state.form.fullscreen) {
-        this.$['form-preview'].innerHTML = `
-          <h2>Form preview</h2>
-          ${this.formHtml}
-        `
-        this.$['form-preview'].querySelector('tangy-form').setAttribute('error-logging', '')
-      } else {
-        this.$['form-preview'].innerHTML = `
-          <h2>Form preview is not compatible with fullscreen mode.</h2>
-        `
-      }
+      this.renderPreview()
     } else if (state.openItem === 'form.html') {
       this.$['form-preview'].innerHTML = ``
       this.innerHTML = ''
@@ -605,6 +596,31 @@ class TangyFormEditor extends PolymerElement {
       this.querySelector('tangy-form-item-editor').addEventListener('cancel', this.onItemEditorCancel.bind(this))
 
       this.$['form-preview'].innerHTML = ``
+    }
+  }
+
+  /**
+   * Builds the live form in the preview panel while it is open on the form page, and empties it
+   * otherwise, so a closed preview runs nothing (no recording, no on-open logic).
+   */
+  renderPreview() {
+    const container = this.$ && this.$['form-preview']
+    if (!container) return
+    const state = this.store && this.store.getState()
+    if (!this.showPreview || !state || state.openItem !== '') {
+      container.innerHTML = ''
+      return
+    }
+    if (!state.form.openInFullscreen && !state.form.fullscreen) {
+      container.innerHTML = `
+        <h2>Form preview</h2>
+        ${this.formHtml}
+      `
+      container.querySelector('tangy-form').setAttribute('error-logging', '')
+    } else {
+      container.innerHTML = `
+        <h2>Form preview is not compatible with fullscreen mode.</h2>
+      `
     }
   }
 
