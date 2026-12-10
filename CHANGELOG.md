@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Feature: **Ranking** question (`tangy-rank`) under Lists. The edit card has the options list and, on the Validation tab, optional **At least** and **At most** fields; leave both empty when every option must be ranked. Needs the tangy-form release that ships `tangy-rank`.
 - Feature: the form settings page gets a **Record response times** switch. On, it writes `record-response-times` on the form, and every question saves when it was first shown, first answered and last answered (`startTime`, `firstSelectionTime`, `selectionTime`). Off removes the attribute. Needs the tangy-form release that ships response times.
 - Video capture: the camera switch is now **Use front-facing camera to film the person holding the tablet**, off by default (the back camera films away from the user). The **No Video Constraints** switch is gone; saving an older question that had it removes it (functional change: such a question now uses the back or front camera as set, falling back to any camera when that one is missing). Needs the tangy-form fix that lets front-camera be turned off.
 - Video capture: the edit card no longer warns that video only works on APKs; video now saves and uploads on the PWA and online survey too.

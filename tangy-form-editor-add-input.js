@@ -80,6 +80,7 @@ class TangyFormEditorAddInput extends PolymerElement {
             <mwc-button icon="radio_button_unchecked" on-click="addThis" id="tangy-radio-buttons-widget">Radio Buttons</mwc-button><br>
             <mwc-button icon="table_rows" on-click="addThis" id="tangy-radio-blocks-widget">Radio Blocks</mwc-button><br>
             <mwc-button icon="arrow_drop_down_circle" on-click="addThis" id="tangy-select-widget">Dropdown (select)</mwc-button><br>
+            <mwc-button icon="format_list_numbered" on-click="addThis" id="tangy-rank-widget">Ranking</mwc-button><br>
           </div>
           <h4>Boolean</h4>
           <div class="element-list">
