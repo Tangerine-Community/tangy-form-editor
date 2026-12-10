@@ -78,6 +78,17 @@ suite('tangy-rank-widget', () => {
     assert.equal(options[0].textContent, 'X')
   })
 
+  test('an option value with markup shows as text in the edit card and the print view', async () => {
+    const el = mount()
+    el.markup = `<tangy-rank name="q1"><option value='x"><img src=x onerror=1>'>X</option></tangy-rank>`
+    const formItem = await openEdit(el)
+    assert.notOk(formItem.querySelector('img'), 'edit card')
+    const print = document.createElement('div')
+    print.innerHTML = el.renderPrint(el._config)
+    assert.notOk(print.querySelector('img'), 'print view')
+    assert.include(print.textContent, 'x"><img src=x onerror=1>')
+  })
+
   test('empty limits write no attributes', async () => {
     const el = mount(' at-least="2"')
     const formItem = await openEdit(el)

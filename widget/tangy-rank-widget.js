@@ -10,7 +10,7 @@ const escapeLabel = (label) => label.replace(/&/g, "&amp;").replace(/</g, "&lt;"
   .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 
 const optionFields = (option = { value: "", label: "" }) => `
-  <tangy-input name="value" allowed-pattern="[a-zA-Z0-9\\-_]" inner-label="Value" hint-text="Enter the variable value of this option" type="text" value="${cleanText(option.value)}"></tangy-input>
+  <tangy-input name="value" allowed-pattern="[a-zA-Z0-9\\-_]" inner-label="Value" hint-text="Enter the variable value of this option" type="text" value="${escapeHtml(cleanText(option.value))}"></tangy-input>
   <tangy-input name="label" inner-label="Label" hint-text="Enter the display label of this option" type="text" value="${escapeLabel(cleanText(option.label))}"></tangy-input>`;
 
 class TangyRankWidget extends TangyBaseWidget {
@@ -68,7 +68,7 @@ class TangyRankWidget extends TangyBaseWidget {
   }
 
   renderPrint(config) {
-    const options = config.options.map((option) => `<li>${option.value}: ${option.label}</li>`).join("");
+    const options = config.options.map((option) => `<li>${escapeHtml(cleanText(option.value))}: ${option.label}</li>`).join("");
     return `
     <table>
       <tr><td><strong>Prompt:</strong></td><td>${config.label}</td></tr>
