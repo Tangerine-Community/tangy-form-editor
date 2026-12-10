@@ -112,7 +112,7 @@ class TangyAudioRecordingWidget extends TangyBaseWidget {
                     ${recordingLengthOptions('audio', config.maxDuration)}
                   </tangy-select>
                   <tangy-checkbox name="background" ${config.background ? 'value="on"' : ''}
-                    hint-text="Records the whole form from the moment this question is shown, with no buttons. It stops when the form is finished or closed. A resumed form records a new part.">Record in the background</tangy-checkbox>
+                    hint-text="Records automatically, with no buttons, from the section that holds this question until the form is submitted or closed, or until a later section starts its own background recording. A resumed form records a new part.">Record in the background</tangy-checkbox>
                 </div>
                 <div>
                   ${this.renderEditConditionalAttributes(config)}
