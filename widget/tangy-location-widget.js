@@ -37,7 +37,7 @@ class TangyLocationWidget extends TangyBaseWidget {
       ...this.upcastValidationAttributes(config, element),
       ...this.upcastAdvancedAttributes(config, element),
       ...this.upcastUnimplementedAttributes(config, element),
-      metaDataTemplate: element.innerHTML,
+      metaDataTemplate: element.innerHTML.trim(),
       locationListsMetadata: element.locationListsMetadata
     };
   }
@@ -124,7 +124,7 @@ class TangyLocationWidget extends TangyBaseWidget {
                     <tangy-checkbox name="show-meta-data" ${
                       config.showMetaData ? 'value="on"' : ""
                     }>show meta-data</tangy-checkbox>
-                    <tangy-input name="meta-data-template" label="Metadata Labels" inner-label="e.g. school,room" value="${config.metaDataTemplate}"></tangy-input>
+                    <tangy-input name="meta-data-template" label="Metadata Labels" inner-label="e.g. \${label} (\${id}) Lat: \${latitude}" value="${config.metaDataTemplate}"></tangy-input>
                   </div>
                   <div class="container">
                     <h3>Check the box to filter the list by the user profile</h3>

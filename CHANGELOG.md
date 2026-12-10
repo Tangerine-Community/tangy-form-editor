@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Location: fix: saving and reopening a question no longer adds blank lines and spaces around its **Metadata Labels** template each time; a template already padded opens trimmed. The field's example is now `${label} (${id}) Lat: ${latitude}`: a `${field}` placeholder shows that field of the picked place. Needs the tangy-form release with `${field}` placeholders.
 - Repeatable groups in the editor: **Copy** on a start band copies the whole group (start, questions, end) after it under a new name, instead of moving the questions into the copy. A drag that puts an end band above its start, a start below its end, or one group inside another snaps back. The group indent follows the reading direction (right-to-left forms indent on the right).
 - A question inside a repeatable group shows, on its Conditional Display and Validation tabs, the group helpers with the group's own name filled in: `getValue('person.' + groupIndex() + '.other_question')` for another question of the same copy, `groupIndex()`, `groupCount('person')` and `groupValues('person', 'other_question')`. Needs tangy-form with these helpers (see its CHANGELOG).
 - Ranking: an option value with a quote is escaped on save, so it can no longer break the option markup.
