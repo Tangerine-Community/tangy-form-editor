@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Repeatable groups in the editor: **Copy** on a start band copies the whole group (start, questions, end) after it under a new name, instead of moving the questions into the copy. A drag that puts an end band above its start, a start below its end, or one group inside another snaps back. The group indent follows the reading direction (right-to-left forms indent on the right).
+- A question inside a repeatable group shows, on its Conditional Display and Validation tabs, how to read another question of the same copy: `getValue(context.replace(/[^.]*$/, 'other_question'))` in Skip if / Show if, `getValue(input.name.replace(/[^.]*$/, 'other_question'))` in Valid if / Warn if.
+- Ranking: an option value with a quote is escaped on save, so it can no longer break the option markup.
 - Feature: a repeatable group (`tangy-input-groups`) opens as a **Start of repeatable group** band, its questions as ordinary cards (indented), and an **End of repeatable group** band. Questions are edited, inserted and dragged in or out like any other card; saving folds them back inside `<tangy-input-groups>`, so form.html keeps its format. A group holding markup no card can show stays one card with its Template box. The group card gets **Initial count** and **Max count**. Fix: open + save no longer drops `initial-count` / `max-count`.
 - Audio recording: the **Record in the background** hint says it starts from the section that holds the question and runs until the form is submitted or closed, or until a later section starts its own background recording.
 - Feature: **Ranking** question (`tangy-rank`) under Lists. The edit card has the options list and, on the Validation tab, optional **At least** and **At most** fields; leave both empty when every option must be ranked. Needs the tangy-form release that ships `tangy-rank`.

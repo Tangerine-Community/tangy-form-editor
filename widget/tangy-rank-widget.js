@@ -4,7 +4,7 @@ import "tangy-form/tangy-form.js";
 import "tangy-form/input/tangy-rank.js";
 import "tangy-form/input/tangy-input.js";
 import { TangyBaseWidget } from "../tangy-base-widget.js";
-import { cleanText, textAttribute } from "../attribute-text.js";
+import { cleanText, escapeHtml, textAttribute } from "../attribute-text.js";
 
 const escapeLabel = (label) => label.replace(/&/g, "&amp;").replace(/</g, "&lt;")
   .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
@@ -62,7 +62,7 @@ class TangyRankWidget extends TangyBaseWidget {
         ${textAttribute("at-most", config.atMost)}
       >
         ${config.options.map((option) => `
-          <option value="${option.value}">${option.label}</option>`).join("")}
+          <option value="${escapeHtml(cleanText(option.value))}">${option.label}</option>`).join("")}
       </tangy-rank>
     `;
   }

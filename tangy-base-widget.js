@@ -408,9 +408,25 @@ class TangyBaseWidget extends PolymerElement {
     `;
   }
 
+  /**
+   * Help for logic on a question inside a repeatable group, or nothing outside one.
+   * @param {string} name the variable that holds this question's full name in that logic
+   * @returns {string} markup
+   */
+  groupLogicHint(name) {
+    if (!this.hasAttribute("in-group")) return "";
+    return `
+      <p class="group-logic-hint">This question repeats in every copy of its group, named group.copy.question, for example member.0.age.
+      To use another question of the same copy, write
+      <code>getValue(${name}.replace(/[^.]*$/, 'other_question'))</code>
+      with that question's name in place of other_question.</p>
+    `;
+  }
+
   renderEditConditionalAttributes(config) {
     return `
       <h3>Conditional Display Logic</h3>
+      ${this.groupLogicHint("context")}
       ${
         config.skipIf || !this.hasAttribute("hide-skip-if")
           ? `
@@ -440,6 +456,7 @@ class TangyBaseWidget extends PolymerElement {
 
   renderEditValidationAttributes(config) {
     return `
+      ${this.groupLogicHint("input.name")}
       <h3>Warning Validation</h3>
       <p>Use warning validation if you would like to alert the user to a possible data problem but <strong>would not</strong> like to stop them from proceeding with the form.</p>
       <tangy-input 

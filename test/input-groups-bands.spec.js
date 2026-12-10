@@ -117,6 +117,68 @@ suite('tangy-input-groups in the editor: start and end bands', () => {
     assert.deepEqual(claimed(editor), ['tangy-input', 'tangy-input-groups', 'tangy-input-groups-end'])
     assert.deepEqual(outline(parse(editor.markup)), ['a', { group: 'kids', inner: [] }])
   })
+
+  test('copying a start band copies the whole group after it and leaves the original whole', async () => {
+    const editor = await open(GROUP)
+    editor.copyInput(cards(editor)[1])
+    const saved = outline(parse(editor.markup))
+    assert.deepEqual(saved.slice(0, 2), ['before', { group: 'person', inner: ['age', 'ok'] }])
+    assert.deepEqual(saved[2].inner, ['age', 'ok'])
+    assert.notEqual(saved[2].group, 'person')
+    assert.equal(saved[3], 'after')
+    assert.deepEqual(cards(editor).map((card) => card.hasAttribute('in-group')), [false, false, true, true, false, false, true, true, false, false])
+  })
+
+  test('an end band dragged above its start goes back and nothing joins the group', async () => {
+    const editor = await open(GROUP)
+    const list = editor.shadowRoot.querySelector('sortable-list')
+    const [before, , , , end] = cards(editor)
+    list.insertBefore(end, before)
+    list.dispatchEvent(new CustomEvent('sort-finish'))
+    assert.deepEqual(claimed(editor), ['tangy-input', 'tangy-input-groups', 'tangy-input', 'tangy-checkbox', 'tangy-input-groups-end', 'tangy-input'])
+    assert.deepEqual(outline(parse(editor.markup)), ['before', { group: 'person', inner: ['age', 'ok'] }, 'after'])
+  })
+
+  test('a start band dragged below its end goes back', async () => {
+    const editor = await open(GROUP)
+    const list = editor.shadowRoot.querySelector('sortable-list')
+    const [, start, , , , after] = cards(editor)
+    list.insertBefore(start, after)
+    list.dispatchEvent(new CustomEvent('sort-finish'))
+    assert.deepEqual(outline(parse(editor.markup)), ['before', { group: 'person', inner: ['age', 'ok'] }, 'after'])
+  })
+
+  test('a group dragged inside another group goes back', async () => {
+    const editor = await open(`<tangy-input-groups name="g1"><tangy-input name="a"></tangy-input></tangy-input-groups><tangy-input-groups name="g2"><tangy-input name="b"></tangy-input></tangy-input-groups>`)
+    const list = editor.shadowRoot.querySelector('sortable-list')
+    const [, a, , g2] = cards(editor)
+    list.insertBefore(g2, a)
+    list.dispatchEvent(new CustomEvent('sort-finish'))
+    assert.deepEqual(outline(parse(editor.markup)), [{ group: 'g1', inner: ['a'] }, { group: 'g2', inner: ['b'] }])
+  })
+
+  test('a question inside a group shows how to read another question of the same copy', async () => {
+    const editor = await open(GROUP)
+    const [before, , age] = cards(editor)
+    const editText = async (card) => {
+      card.shadowRoot.querySelector('#edit-button').click()
+      await frames()
+      return card.shadowRoot.textContent
+    }
+    const inside = await editText(age)
+    assert.include(inside, "getValue(context.replace(/[^.]*$/, 'other_question'))")
+    assert.include(inside, "getValue(input.name.replace(/[^.]*$/, 'other_question'))")
+    assert.notInclude(await editText(before), 'context.replace')
+  })
+
+  test('the group indent sits on the reading side in left-to-right and right-to-left', async () => {
+    const ltr = await open(GROUP)
+    assert.equal(getComputedStyle(cards(ltr)[2]).marginLeft, '24px')
+    const rtl = await open(GROUP)
+    rtl.setAttribute('dir', 'rtl')
+    assert.equal(getComputedStyle(cards(rtl)[2]).marginRight, '24px')
+    assert.equal(getComputedStyle(cards(rtl)[2]).marginLeft, '0px')
+  })
 })
 
 suite('tangy-input-groups-widget: count settings', () => {

@@ -55,6 +55,29 @@ suite('tangy-rank-widget', () => {
     assert.notMatch(input.outerHTML, /="(undefined|null)"/)
   })
 
+  test('labels with quotes, an ampersand and markup come back the same after a save', async () => {
+    const host = document.createElement('div')
+    host.innerHTML = `<tangy-rank-widget><tangy-rank name="q1" label="Rank"><option value="a">Fish &amp; chips "big" it's</option><option value="b">a &lt; b <b>bold</b></option></tangy-rank></tangy-rank-widget>`
+    document.body.appendChild(host)
+    stamped.push(host)
+    const el = host.firstElementChild
+    await submit(await openEdit(el))
+    const options = [...el.querySelector('tangy-rank').querySelectorAll('option')]
+    assert.deepEqual(options.map((o) => o.textContent), [`Fish & chips "big" it's`, 'a < b bold'])
+    assert.equal(options[1].querySelector('b').textContent, 'bold')
+  })
+
+  test('an option value with a quote cannot break out of its attribute', async () => {
+    const el = mount()
+    el.markup = `<tangy-rank name="q1"><option value='x"y'>X</option></tangy-rank>`
+    const template = document.createElement('template')
+    template.innerHTML = el.downcast(el._config)
+    const options = template.content.querySelectorAll('option')
+    assert.equal(options.length, 1)
+    assert.equal(options[0].getAttribute('value'), 'x"y')
+    assert.equal(options[0].textContent, 'X')
+  })
+
   test('empty limits write no attributes', async () => {
     const el = mount(' at-least="2"')
     const formItem = await openEdit(el)

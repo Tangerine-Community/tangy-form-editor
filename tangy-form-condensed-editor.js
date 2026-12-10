@@ -164,9 +164,9 @@ class TangyFormCondensedEditor extends PolymerElement {
         }
         [in-group] {
           display: block;
-          margin-left: 24px;
-          padding-left: 8px;
-          border-left: 3px solid var(--accent-color, #CC5500);
+          margin-inline-start: 24px;
+          padding-inline-start: 8px;
+          border-inline-start: 3px solid var(--accent-color, #CC5500);
         }
 
         /* Grid
@@ -304,11 +304,13 @@ class TangyFormCondensedEditor extends PolymerElement {
   /** Marks the cards between a group's start and end bands with `in-group`. */
   markGroups() {
     let inside = false;
-    this.shadowRoot.querySelectorAll("sortable-list > [widget]").forEach((el) => {
+    const cards = [...this.shadowRoot.querySelectorAll("sortable-list > [widget]")];
+    cards.forEach((el) => {
       if (el.hasAttribute("group-start")) inside = true;
       else if (el.matches("tangy-input-groups-end-widget")) inside = false;
       el.toggleAttribute("in-group", inside && !el.hasAttribute("group-start"));
     });
+    if (bandsInOrder(cards)) this._lastOrder = cards;
   }
 
   addInput(insertAfterEl) {
@@ -343,10 +345,18 @@ class TangyFormCondensedEditor extends PolymerElement {
   }
 
   copyInput(el) {
-    let clone = el.cloneNode();
-    clone.innerHTML = el.innerHTML;
-    clone.children[0].setAttribute("name", "widget_" + UUID());
-    el.after(clone);
+    const name = "widget_" + UUID();
+    const copies = groupCards(el).map((card) => {
+      const copy = card.cloneNode();
+      copy.innerHTML = card.innerHTML;
+      return copy;
+    });
+    const clone = copies[0];
+    clone.children[0].setAttribute("name", name);
+    const last = copies[copies.length - 1];
+    if (last !== clone) last.children[0].setAttribute("name", name);
+    groupCards(el).pop().after(...copies);
+    this.markGroups();
     clone._onEditClick();
     setTimeout(
       (_) =>
@@ -378,6 +388,10 @@ class TangyFormCondensedEditor extends PolymerElement {
   }
 
   onSortFinish() {
+    const list = this.shadowRoot.querySelector("sortable-list");
+    if (!bandsInOrder([...list.querySelectorAll(":scope > [widget]")]) && this._lastOrder) {
+      this._lastOrder.filter((el) => el.parentNode === list).forEach((el) => list.appendChild(el));
+    }
     this.markGroups();
     this.dispatchEvent(
       new CustomEvent("tangy-form-condensed-editor-changed", { bubbles: true })
@@ -407,6 +421,37 @@ function unfoldGroups(root) {
     group.textContent = "";
     return true;
   });
+}
+
+/**
+ * Tells whether every group start band is followed by its end band before any other band.
+ * @param {Element[]} cards the editor cards in list order
+ * @returns {boolean}
+ */
+function bandsInOrder(cards) {
+  let open = false;
+  for (const el of cards) {
+    const isEnd = el.matches("tangy-input-groups-end-widget");
+    if (el.hasAttribute("group-start") ? open : isEnd && !open) return false;
+    if (el.hasAttribute("group-start")) open = true;
+    else if (isEnd) open = false;
+  }
+  return !open;
+}
+
+/**
+ * The cards a copy takes: a start band with its questions and end band, or the card alone.
+ * @param {Element} el the card to copy
+ * @returns {Element[]}
+ */
+function groupCards(el) {
+  const cards = [el];
+  if (!el.hasAttribute("group-start")) return cards;
+  for (let next = el.nextElementSibling; next; next = next.nextElementSibling) {
+    cards.push(next);
+    if (next.matches("tangy-input-groups-end-widget")) break;
+  }
+  return cards;
 }
 
 function wrap(el, wrapper) {
