@@ -2,7 +2,7 @@ import "@polymer/paper-card/paper-card.js";
 import "@polymer/paper-button/paper-button.js";
 import "tangy-form/input/tangy-select.js";
 import { TangyBaseWidget } from "../tangy-base-widget.js";
-import { cleanText, textAttribute } from "../attribute-text.js";
+import { cleanText, escapeHtml, textAttribute } from "../attribute-text.js";
 
 const BAND_STYLE = `
   <style>
@@ -60,10 +60,10 @@ class TangyInputGroupsWidget extends TangyBaseWidget {
     ).innerHTML = `<span class="header-text">${config.name}</span>`);
     if (this.hasAttribute("group-start")) {
       const counts = [
-        config.initialCount ? `starts with ${cleanText(config.initialCount)}` : "",
-        config.maxCount ? `at most ${cleanText(config.maxCount)}` : "",
+        config.initialCount ? `starts with ${escapeHtml(cleanText(config.initialCount))}` : "",
+        config.maxCount ? `at most ${escapeHtml(cleanText(config.maxCount))}` : "",
       ].filter(Boolean).join(", ");
-      return `${BAND_STYLE}<div class="group-band">Start of repeatable group: ${cleanText(config.label || config.name)}
+      return `${BAND_STYLE}<div class="group-band">Start of repeatable group: ${escapeHtml(cleanText(config.label || config.name))}
         ${counts ? `<span class="counts">(${counts})</span>` : ""}</div>`;
     }
     return `${icon} ${name} ${this.downcast(config)}`;
@@ -95,8 +95,8 @@ class TangyInputGroupsWidget extends TangyBaseWidget {
                     inner-label=" "
                     ${config.name ? `value='${config.name}'` : ''}
                   ></tangy-input>
-                  <tangy-input name="initialCount" type="number" inner-label="Initial count" hint-text="Optional. How many copies the group starts with. Default 1." value="${cleanText(config.initialCount)}"></tangy-input>
-                  <tangy-input name="maxCount" type="number" inner-label="Max count" hint-text="Optional. No more copies than this can be added." value="${cleanText(config.maxCount)}"></tangy-input>
+                  <tangy-input name="initialCount" type="number" inner-label="Initial count" hint-text="Optional. How many copies the group starts with. Default 1." value="${escapeHtml(cleanText(config.initialCount))}"></tangy-input>
+                  <tangy-input name="maxCount" type="number" inner-label="Max count" hint-text="Optional. No more copies than this can be added." value="${escapeHtml(cleanText(config.maxCount))}"></tangy-input>
                   ${showTemplate ? `<tangy-input name="template" label="Template: Enter question markup below" inner-label=" " value='${config.template}'></tangy-input>` : ''}
                 </div>
                 <div>
@@ -146,7 +146,7 @@ class TangyInputGroupsEndWidget extends TangyBaseWidget {
   }
 
   downcast(config) {
-    return `<tangy-input-groups-end name="${cleanText(config.name)}"></tangy-input-groups-end>`;
+    return `<tangy-input-groups-end ${textAttribute("name", config.name)}></tangy-input-groups-end>`;
   }
 
   renderInfo(config) {
@@ -154,7 +154,7 @@ class TangyInputGroupsEndWidget extends TangyBaseWidget {
       const button = this.shadowRoot.querySelector(id);
       if (button) button.hidden = true;
     });
-    return `${BAND_STYLE}<div class="group-band">End of repeatable group: ${cleanText(config.name)}</div>`;
+    return `${BAND_STYLE}<div class="group-band">End of repeatable group: ${escapeHtml(cleanText(config.name))}</div>`;
   }
 }
 

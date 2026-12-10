@@ -365,7 +365,9 @@ class TangyFormCondensedEditor extends PolymerElement {
       el.setAttribute("group-start", "");
       const end = document.createElement("tangy-input-groups-end-widget");
       end.setAttribute("widget", "");
-      end.innerHTML = `<tangy-input-groups-end name="${(el._config && el._config.name) || ""}"></tangy-input-groups-end>`;
+      const marker = document.createElement("tangy-input-groups-end");
+      marker.setAttribute("name", (el._config && el._config.name) || "");
+      end.appendChild(marker);
       el.after(end);
     }
     this.markGroups();

@@ -94,6 +94,14 @@ suite('tangy-input-groups in the editor: start and end bands', () => {
     assert.ok(saved.querySelector('tangy-input-groups [name=a]'))
   })
 
+  test('a label or name with markup shows as text on the bands', async () => {
+    const editor = await open(`<tangy-input-groups name="g&quot;&gt;&lt;b&gt;x" label="&lt;img src=x&gt;Kids" max-count="2&lt;b&gt;"><tangy-input name="a"></tangy-input></tangy-input-groups>`)
+    const [start, , end] = cards(editor)
+    assert.notOk(start.shadowRoot.querySelector('#container img, #container .counts b'))
+    assert.include(start.shadowRoot.querySelector('.group-band').textContent, '<img src=x>Kids')
+    assert.notOk(end.shadowRoot.querySelector('#container b'))
+  })
+
   test('two groups each keep their own questions', async () => {
     const editor = await open(`<tangy-input-groups name="g1"><tangy-input name="a"></tangy-input></tangy-input-groups><tangy-input-groups name="g2"><tangy-input name="b"></tangy-input></tangy-input-groups>`)
     assert.deepEqual(outline(parse(editor.markup)), [{ group: 'g1', inner: ['a'] }, { group: 'g2', inner: ['b'] }])
