@@ -97,7 +97,7 @@ class TangyFormCondensedEditor extends PolymerElement {
     );
     this.shadowRoot.addEventListener("edit-input", (event) => this.editInput());
     this.shadowRoot.addEventListener("submit-input", (event) =>
-      this.submitInput()
+      this.submitInput(event.target)
     );
     this.wrap(this.querySelector("template").innerHTML);
   }
@@ -106,6 +106,7 @@ class TangyFormCondensedEditor extends PolymerElement {
   wrap(markup) {
     const template = document.createElement("template");
     template.innerHTML = markup;
+    const unfolded = unfoldGroups(template.content);
 
     // Wrap all nodes (1 level deep) with their corresponding widget elements.
     template.content.childNodes.forEach((childNode) => {
@@ -116,6 +117,7 @@ class TangyFormCondensedEditor extends PolymerElement {
         if (foundWidget) {
           const widgetEl = document.createElement(foundWidget.widgetName);
           widgetEl.setAttribute("widget", "");
+          if (unfolded.includes(childNode)) widgetEl.setAttribute("group-start", "");
           widgetEl.setAttribute(
             "mode",
             this.print ? "MODE_PRINT" : "MODE_INFO"
@@ -159,6 +161,12 @@ class TangyFormCondensedEditor extends PolymerElement {
 
         tangy-form-editor-add-input {
           width: 100%;
+        }
+        [in-group] {
+          display: block;
+          margin-left: 24px;
+          padding-left: 8px;
+          border-left: 3px solid var(--accent-color, #CC5500);
         }
 
         /* Grid
@@ -259,13 +267,48 @@ class TangyFormCondensedEditor extends PolymerElement {
     this.shadowRoot
       .querySelector("sortable-list")
       .addEventListener("sort-finish", (event) => this.onSortFinish(event));
+    this.markGroups();
   }
 
   // Iterate through widgets and unwrap them by calling TangyWidget.downcast() to convert them to HTML.
+  // Cards between a group's start and end bands go back inside the group.
   unwrap() {
-    return [...this.shadowRoot.querySelectorAll("[widget]")]
-      .map((el) => el.downcast(el._config))
-      .join("");
+    const out = [];
+    let group = null;
+    let inner = [];
+    const closeGroup = () => {
+      const at = group.lastIndexOf("</tangy-input-groups>");
+      out.push(group.slice(0, at) + inner.join("") + group.slice(at));
+      group = null;
+      inner = [];
+    };
+    [...this.shadowRoot.querySelectorAll("[widget]")].forEach((el) => {
+      if (el.matches("tangy-input-groups-end-widget")) {
+        if (group !== null) closeGroup();
+        return;
+      }
+      const html = el.downcast(el._config);
+      if (el.hasAttribute("group-start")) {
+        if (group !== null) closeGroup();
+        group = html;
+      } else if (group !== null) {
+        inner.push(html);
+      } else {
+        out.push(html);
+      }
+    });
+    if (group !== null) closeGroup();
+    return out.join("");
+  }
+
+  /** Marks the cards between a group's start and end bands with `in-group`. */
+  markGroups() {
+    let inside = false;
+    this.shadowRoot.querySelectorAll("sortable-list > [widget]").forEach((el) => {
+      if (el.hasAttribute("group-start")) inside = true;
+      else if (el.matches("tangy-input-groups-end-widget")) inside = false;
+      el.toggleAttribute("in-group", inside && !el.hasAttribute("group-start"));
+    });
   }
 
   addInput(insertAfterEl) {
@@ -317,7 +360,15 @@ class TangyFormCondensedEditor extends PolymerElement {
     this.shadowRoot.querySelector("sortable-list").disabled = true;
   }
 
-  submitInput() {
+  submitInput(el) {
+    if (el && el.matches && el.matches("tangy-input-groups-widget") && !el.hasAttribute("group-start") && !(el._config && el._config.template)) {
+      el.setAttribute("group-start", "");
+      const end = document.createElement("tangy-input-groups-end-widget");
+      end.setAttribute("widget", "");
+      end.innerHTML = `<tangy-input-groups-end name="${(el._config && el._config.name) || ""}"></tangy-input-groups-end>`;
+      el.after(end);
+    }
+    this.markGroups();
     this.dispatchEvent(
       new CustomEvent("tangy-form-condensed-editor-changed", { bubbles: true })
     );
@@ -325,10 +376,35 @@ class TangyFormCondensedEditor extends PolymerElement {
   }
 
   onSortFinish() {
+    this.markGroups();
     this.dispatchEvent(
       new CustomEvent("tangy-form-condensed-editor-changed", { bubbles: true })
     );
   }
+}
+
+/**
+ * Moves the questions of each top-level group out after it and adds an end marker, when every
+ * child is a question a widget can show; other groups stay whole.
+ * @param {DocumentFragment} root parsed form item markup
+ * @returns {Element[]} the groups that were unfolded
+ */
+function unfoldGroups(root) {
+  const selector = (w) => (w.widgetClass && w.widgetClass.prototype.claimElement) || w.claimElement;
+  const claimable = (node) => window.tangyFormEditorWidgets.widgets.some((w) => node.matches(selector(w)));
+  return [...root.children].filter((group) => {
+    if (!group.matches("tangy-input-groups")) return false;
+    const nodes = [...group.childNodes];
+    const plain = nodes.every((node) => node.nodeType === Node.TEXT_NODE
+      ? !node.textContent.trim()
+      : node.nodeType === Node.ELEMENT_NODE && !node.matches("tangy-input-groups") && claimable(node));
+    if (!plain) return false;
+    const end = document.createElement("tangy-input-groups-end");
+    end.setAttribute("name", group.getAttribute("name") || "");
+    group.after(...nodes.filter((node) => node.nodeType === Node.ELEMENT_NODE), end);
+    group.textContent = "";
+    return true;
+  });
 }
 
 function wrap(el, wrapper) {
