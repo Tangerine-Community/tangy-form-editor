@@ -66,7 +66,7 @@ class TangyTemplateWidget extends TangyBaseWidget {
                 <div>
                   ${this.renderEditCoreAttributes(config)}
                   <h3>Template HTML</h3>
-                  <tangy-code mode="ace/mode/html" name="htmlCode" height="600" required>${
+                  <tangy-code mode="ace/mode/html" name="htmlCode" height="600" toolbar="template" required>${
                     config.htmlCode
                   }</tangy-code>
                 </div>
