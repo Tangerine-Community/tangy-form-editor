@@ -157,7 +157,7 @@ suite('tangy-input-groups in the editor: start and end bands', () => {
     assert.deepEqual(outline(parse(editor.markup)), [{ group: 'g1', inner: ['a'] }, { group: 'g2', inner: ['b'] }])
   })
 
-  test('a question inside a group shows how to read another question of the same copy', async () => {
+  test('a question inside a group shows the group helpers, with its own group name', async () => {
     const editor = await open(GROUP)
     const [before, , age] = cards(editor)
     const editText = async (card) => {
@@ -166,9 +166,11 @@ suite('tangy-input-groups in the editor: start and end bands', () => {
       return card.shadowRoot.textContent
     }
     const inside = await editText(age)
-    assert.include(inside, "getValue(context.replace(/[^.]*$/, 'other_question'))")
-    assert.include(inside, "getValue(input.name.replace(/[^.]*$/, 'other_question'))")
-    assert.notInclude(await editText(before), 'context.replace')
+    assert.include(inside, "getValue('person.' + groupIndex() + '.other_question')")
+    assert.include(inside, "groupCount('person')")
+    assert.include(inside, "groupValues('person', 'other_question')")
+    assert.notInclude(inside, 'replace(/[^.]*$/')
+    assert.notInclude(await editText(before), 'groupIndex()')
   })
 
   test('the group indent sits on the reading side in left-to-right and right-to-left', async () => {

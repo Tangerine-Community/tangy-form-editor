@@ -1,7 +1,7 @@
 import { html, PolymerElement } from "@polymer/polymer/polymer-element.js";
 import "@polymer/paper-card/paper-card.js";
 import "@polymer/paper-button/paper-button.js";
-import { cleanText, textAttribute } from "./attribute-text.js";
+import { cleanText, escapeHtml, textAttribute } from "./attribute-text.js";
 
 const MODE_INFO = "MODE_INFO";
 const MODE_EDIT = "MODE_EDIT";
@@ -409,24 +409,28 @@ class TangyBaseWidget extends PolymerElement {
   }
 
   /**
-   * Help for logic on a question inside a repeatable group, or nothing outside one.
-   * @param {string} name the variable that holds this question's full name in that logic
+   * Help with the group helpers for a question inside a repeatable group, or nothing outside one.
    * @returns {string} markup
    */
-  groupLogicHint(name) {
+  groupLogicHint() {
     if (!this.hasAttribute("in-group")) return "";
+    const group = escapeHtml(this.getAttribute("in-group") || "group");
     return `
-      <p class="group-logic-hint">This question repeats in every copy of its group, named group.copy.question, for example member.0.age.
-      To use another question of the same copy, write
-      <code>getValue(${name}.replace(/[^.]*$/, 'other_question'))</code>
-      with that question's name in place of other_question.</p>
+      <p class="group-logic-hint">This question repeats in every copy of its group, named ${group}.copy.question, for example ${group}.0.age.
+      Write other_question as the name of the question you want.</p>
+      <ul class="group-logic-hint">
+        <li>Another question of the same copy: <code>getValue('${group}.' + groupIndex() + '.other_question')</code></li>
+        <li>This copy's position, from 0: <code>groupIndex()</code></li>
+        <li>How many copies there are: <code>groupCount('${group}')</code></li>
+        <li>One question from every copy, as a list: <code>groupValues('${group}', 'other_question')</code></li>
+      </ul>
     `;
   }
 
   renderEditConditionalAttributes(config) {
     return `
       <h3>Conditional Display Logic</h3>
-      ${this.groupLogicHint("context")}
+      ${this.groupLogicHint()}
       ${
         config.skipIf || !this.hasAttribute("hide-skip-if")
           ? `
@@ -456,7 +460,7 @@ class TangyBaseWidget extends PolymerElement {
 
   renderEditValidationAttributes(config) {
     return `
-      ${this.groupLogicHint("input.name")}
+      ${this.groupLogicHint()}
       <h3>Warning Validation</h3>
       <p>Use warning validation if you would like to alert the user to a possible data problem but <strong>would not</strong> like to stop them from proceeding with the form.</p>
       <tangy-input 

@@ -301,14 +301,15 @@ class TangyFormCondensedEditor extends PolymerElement {
     return out.join("");
   }
 
-  /** Marks the cards between a group's start and end bands with `in-group`. */
+  /** Marks the cards between a group's start and end bands with `in-group="<group name>"`. */
   markGroups() {
-    let inside = false;
+    let group = null;
     const cards = [...this.shadowRoot.querySelectorAll("sortable-list > [widget]")];
     cards.forEach((el) => {
-      if (el.hasAttribute("group-start")) inside = true;
-      else if (el.matches("tangy-input-groups-end-widget")) inside = false;
-      el.toggleAttribute("in-group", inside && !el.hasAttribute("group-start"));
+      if (el.hasAttribute("group-start")) group = el.children[0]?.getAttribute("name") || "";
+      else if (el.matches("tangy-input-groups-end-widget")) group = null;
+      if (group !== null && !el.hasAttribute("group-start")) el.setAttribute("in-group", group);
+      else el.removeAttribute("in-group");
     });
     if (bandsInOrder(cards)) this._lastOrder = cards;
   }
