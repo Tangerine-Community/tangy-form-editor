@@ -125,6 +125,28 @@ suite('tangy-code toolbar, Word paste and preview', () => {
       assert.equal(widget.shadowRoot.querySelector('tangy-code[name=htmlCode]').getAttribute('toolbar'), kind, tag)
     }
   })
+
+  test('the HTML content container and HTML template cards open a 300 px box, half the old 600', async () => {
+    for (const tag of ['tangy-box', 'tangy-template']) {
+      const widget = mount(`<${tag}-widget><${tag} name="t1"><p>x</p></${tag}></${tag}-widget>`)
+      await frames()
+      widget.shadowRoot.querySelector('#edit-button').click()
+      await frames()
+      const el = widget.shadowRoot.querySelector('tangy-code[name=htmlCode]')
+      assert.equal(el.shadowRoot.querySelector('juicy-ace-editor').style.height, '300px', tag)
+    }
+  })
+
+  test('with the toolbar, a hint above the box says to paste from Word and check the preview below', async () => {
+    for (const kind of ['html', 'template']) {
+      const el = await code(kind, '')
+      const hint = el.shadowRoot.querySelector('#hint')
+      assert.equal(hint.textContent.trim(), 'Type here or copy and paste straight from Word, then check the preview below the box.', kind)
+      assert.isTrue(!!(hint.compareDocumentPosition(el.shadowRoot.querySelector('juicy-ace-editor')) & Node.DOCUMENT_POSITION_FOLLOWING), kind)
+    }
+    const plain = await code('', '')
+    assert.isNull(plain.shadowRoot.querySelector('#hint'))
+  })
 })
 
 suite('cleanWordHtml', () => {

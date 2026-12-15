@@ -83,9 +83,10 @@ export class TangyCode extends PolymerElement {
         <style>
           #toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 0; }
           #toolbar button { min-width: 36px; height: 32px; cursor: pointer; }
-          #preview-label { margin: 12px 0 4px; color: #6D6E71; font-size: 14px; }
+          #hint, #preview-label { margin: 12px 0 4px; color: #6D6E71; font-size: 14px; }
           #preview { border: 1px solid #A7A9AC; border-radius: 8px; padding: 8px 16px; min-height: 40px; }
         </style>
+        <div id="hint">Type here or copy and paste straight from Word, then check the preview below the box.</div>
         <div id="toolbar" role="toolbar" aria-label="Formatting">
           ${tools.map(([label, icon], i) => `<button type="button" data-tool="${i}" aria-label="${label}" title="${label}">${icon ? `<mwc-icon>${icon}</mwc-icon>` : '${}'}</button>`).join('')}
         </div>` : ''}
