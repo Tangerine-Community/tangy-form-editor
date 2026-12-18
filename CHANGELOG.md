@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- QR Code Scanner: fix: the **Hide output** box is now saved, shows ticked when the question is opened again, and can be unticked; before, it was never written to the form.
 - Form settings: the **Enable recording "first opened time" on all sections** switch is removed. It did nothing: every form already records when each section is first opened, and the CSV export has that column. Saving a form drops the old attribute.
 - Fix: dragging a section or a question to reorder it no longer drops every card about 125px lower and to the right when the drag starts; the card stays under the mouse.
 - Fix: holding a dragged section or question near the top or bottom edge of the editor panel now scrolls the panel, so a card can move past the visible part of a long list.

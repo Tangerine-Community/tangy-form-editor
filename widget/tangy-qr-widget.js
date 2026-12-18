@@ -29,6 +29,7 @@ class TangyQrWidget extends TangyBaseWidget {
       ...this.upcastValidationAttributes(config, element),
       ...this.upcastAdvancedAttributes(config, element),
       ...this.upcastUnimplementedAttributes(config, element),
+      hideOutput: element.hasAttribute("hide-output"),
     };
   }
 
@@ -86,7 +87,7 @@ class TangyQrWidget extends TangyBaseWidget {
                 <div>
                   ${this.renderEditCoreAttributes(config)}
                   ${this.renderEditQuestionAttributes(config)}
-                  <tangy-checkbox name="hide-output" help-text="Hide the data output scanned from the QR code. This may be useful if you are using a format such as JSON and parsing it out into other items.">Hide output</tangy-checkbox>
+                  <tangy-checkbox name="hide-output" ${config.hideOutput ? 'value="on"' : ""} help-text="Hide the data output scanned from the QR code. This may be useful if you are using a format such as JSON and parsing it out into other items.">Hide output</tangy-checkbox>
                 </div>
                 <div>
                   ${this.renderEditConditionalAttributes(config)}
@@ -112,7 +113,7 @@ class TangyQrWidget extends TangyBaseWidget {
       ...this.onSubmitValidationAttributes(config, formEl),
       ...this.onSubmitAdvancedAttributes(config, formEl),
       ...this.onSubmitUnimplementedAttributes(config, formEl),
-      hideInput: formEl.values["hide-output"],
+      hideOutput: formEl.values["hide-output"] === "on",
     };
   }
 }
