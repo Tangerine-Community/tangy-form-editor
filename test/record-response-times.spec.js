@@ -46,6 +46,13 @@ suite('Record response times form setting', () => {
     assert.isTrue(savedForm(editor).hasAttribute('record-response-times'))
   })
 
+  test('the "first opened time" switch is gone and saving drops its attribute', () => {
+    const editor = mount('record-item-first-open-times')
+    assert.isNull(editor.$.container.querySelector('#record-item-first-open-times-checkbox'))
+    editor.onSaveFormClick()
+    assert.isFalse(savedForm(editor).hasAttribute('record-item-first-open-times'))
+  })
+
   test('turning the switch off and saving removes the attribute', () => {
     const editor = mount('record-response-times')
     editor.$.container.querySelector('#record-response-times-checkbox').removeAttribute('checked')

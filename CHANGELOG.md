@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Form settings: the **Enable recording "first opened time" on all sections** switch is removed. It did nothing: every form already records when each section is first opened, and the CSV export has that column. Saving a form drops the old attribute.
 - Fix: dragging a section or a question to reorder it no longer drops every card about 125px lower and to the right when the drag starts; the card stays under the mouse.
 - Fix: holding a dragged section or question near the top or bottom edge of the editor panel now scrolls the panel, so a card can move past the visible part of a long list.
 - Fix: opening a form in the editor no longer starts its background audio recording. The form preview is now built only when **Preview** is pressed and removed when it is closed; before, a hidden live copy of the form ran on every visit.
