@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Unreleased
+## v7.25.0
 
 - QR Code Scanner: fix: the **Hide output** box is now saved, shows ticked when the question is opened again, and can be unticked; before, it was never written to the form.
 - Form settings: the **Enable recording "first opened time" on all sections** switch is removed. It did nothing: every form already records when each section is first opened, and the CSV export has that column. Saving a form drops the old attribute.
