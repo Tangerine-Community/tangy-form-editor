@@ -16,7 +16,7 @@ function label(kind, tier) {
 }
 
 export function recordingLengthOptions(kind, selected) {
-  const current = String(selected ?? '')
+  const current = String(selected == null ? '' : selected)
   const option = (value, text) => `<option value="${value}"${current === value ? ' selected' : ''}>${text}</option>`
   return [
     option('', kind === 'video' ? 'Default: 5 minutes' : 'Default: 5 minutes, or 60 with background'),

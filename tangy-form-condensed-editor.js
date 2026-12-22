@@ -306,7 +306,7 @@ class TangyFormCondensedEditor extends PolymerElement {
     let group = null;
     const cards = [...this.shadowRoot.querySelectorAll("sortable-list > [widget]")];
     cards.forEach((el) => {
-      if (el.hasAttribute("group-start")) group = el.children[0]?.getAttribute("name") || "";
+      if (el.hasAttribute("group-start")) group = (el.children[0] && el.children[0].getAttribute("name")) || "";
       else if (el.matches("tangy-input-groups-end-widget")) group = null;
       if (group !== null && !el.hasAttribute("group-start")) el.setAttribute("in-group", group);
       else el.removeAttribute("in-group");
