@@ -58,6 +58,29 @@ suite('tangy-video-capture-widget settings', () => {
     assert.isTrue(field.invalid)
   })
 
+  test('the minimum follows the selected limit, including equality and zero', async () => {
+    const el = widget(' min-duration="5" max-duration="900"')
+    const item = await openEdit(el)
+    const field = item.querySelector('[name=minDuration]')
+    field.value = '901'
+    item.clickedComplete()
+    await frames()
+    assert.isTrue(field.invalid)
+    assert.equal(el.querySelector('tangy-video-capture').getAttribute('min-duration'), '5')
+    field.value = '900'
+    item.validate()
+    assert.isFalse(field.invalid)
+    item.querySelector('[name=maxDuration]').value = '300'
+    item.validate()
+    assert.isTrue(field.invalid)
+    field.value = '-1'
+    item.validate()
+    assert.isTrue(field.invalid)
+    field.value = '0'
+    await submit(item)
+    assert.equal(el.querySelector('tangy-video-capture').getAttribute('min-duration'), '0')
+  })
+
   test('saving an existing video without a minimum leaves it unset', async () => {
     const el = widget()
     await submit(await openEdit(el))

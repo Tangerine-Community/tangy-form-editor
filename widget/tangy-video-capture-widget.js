@@ -2,6 +2,7 @@ import "@polymer/paper-card/paper-card.js";
 import "@polymer/paper-button/paper-button.js";
 import "tangy-form/input/tangy-video-capture.js";
 import "tangy-form/input/tangy-checkbox.js";
+import { DEFAULT_MAX_SECONDS } from "tangy-form/util/recording-tiers.js";
 import { textAttribute, escapeHtml } from "../attribute-text.js";
 import { TangyBaseWidget } from "../tangy-base-widget.js";
 import { recordingLengthOptions, maxDurationAttribute } from "../recording-length-fields.js";
@@ -125,7 +126,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
                   
                   <tangy-input name="minDuration" label="Minimum Duration (seconds)" type="number"
                     value="${escapeHtml(config.minDuration)}" min="0"
-                    valid-if="!input.value || (Number(input.value) >= 0 && Number(input.value) <= Number(getValue('maxDuration') || 300))"
+                    valid-if="!input.value || (Number(input.value) >= 0 && Number(input.value) <= Number(getValue('maxDuration') || ${DEFAULT_MAX_SECONDS}))"
                     error-text="Enter a duration between zero and the maximum length in seconds.">
                   </tangy-input>
                   <tangy-select name="maxDuration" label="Max length"
