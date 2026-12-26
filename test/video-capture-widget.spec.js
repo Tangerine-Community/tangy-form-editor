@@ -38,13 +38,70 @@ const submit = async (formItem) => {
   await Promise.race([saved, frames(20).then(() => assert.fail(`edit card did not submit; invalid: ${invalid}`))])
 }
 
-suite('tangy-video-capture-widget codec', () => {
+suite('tangy-video-capture-widget settings', () => {
   // The preview inside the widget opens the camera; these tests only need the edit card.
   suiteSetup(() => { navigator.mediaDevices.getUserMedia = () => new Promise(() => {}) })
   teardown(() => { stamped.forEach((host) => host.remove()); stamped = [] })
 
   const widget = (attrs = '') =>
     mount(`<tangy-video-capture-widget><tangy-video-capture name="v1"${attrs}></tangy-video-capture></tangy-video-capture-widget>`)
+
+  test('new questions start at five seconds and cannot exceed the maximum', async () => {
+    const el = widget()
+    el.markup = ''
+    const item = await openEdit(el)
+    const field = item.querySelector('[name=minDuration]')
+    assert.equal(field.value, '5')
+    field.value = '301'
+    item.clickedComplete()
+    await frames()
+    assert.isTrue(field.invalid)
+  })
+
+  test('the minimum follows the selected limit, including equality and zero', async () => {
+    const el = widget(' min-duration="5" max-duration="900"')
+    const item = await openEdit(el)
+    const field = item.querySelector('[name=minDuration]')
+    field.value = '901'
+    item.clickedComplete()
+    await frames()
+    assert.isTrue(field.invalid)
+    assert.equal(el.querySelector('tangy-video-capture').getAttribute('min-duration'), '5')
+    field.value = '900'
+    item.validate()
+    assert.isFalse(field.invalid)
+    item.querySelector('[name=maxDuration]').value = '300'
+    item.validate()
+    assert.isTrue(field.invalid)
+    field.value = '-1'
+    item.validate()
+    assert.isTrue(field.invalid)
+    field.value = '0'
+    await submit(item)
+    assert.equal(el.querySelector('tangy-video-capture').getAttribute('min-duration'), '0')
+  })
+
+  test('saving an existing video without a minimum leaves it unset', async () => {
+    const el = widget()
+    await submit(await openEdit(el))
+    assert.isFalse(el.querySelector('tangy-video-capture').hasAttribute('min-duration'))
+  })
+
+  test('the minimum can be edited and cleared independently of the maximum', async () => {
+    const el = widget(' min-duration="2" max-duration="900"')
+    const item = await openEdit(el)
+    const field = item.querySelector('[name=minDuration]')
+    assert.equal(field.value, '2')
+    field.value = '7'
+    await submit(item)
+    const video = el.querySelector('tangy-video-capture')
+    assert.equal(video.getAttribute('min-duration'), '7')
+    assert.equal(video.getAttribute('max-duration'), '900')
+    const again = await openEdit(el)
+    again.querySelector('[name=minDuration]').value = ''
+    await submit(again)
+    assert.isFalse(el.querySelector('tangy-video-capture').hasAttribute('min-duration'))
+  })
 
   test('the edit card does not show a codec field', async () => {
     const formItem = await openEdit(widget())

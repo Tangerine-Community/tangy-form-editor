@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+- Video Capture: set a minimum duration in seconds. New questions start at 5 seconds, as for audio. Existing questions without a minimum keep it unset.
+
 ## v7.25.0
 
 - QR Code Scanner: fix: the **Hide output** box is now saved, shows ticked when the question is opened again, and can be unticked; before, it was never written to the form.
