@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Feature: the duplicate question name warning shows as soon as a form opens, and is checked again on every save, after a section is saved, copied or deleted, and after **Edit HTML**. Names that differ only in upper and lower case, such as `age` and `Age`, count as duplicates and both spellings show: the MySQL export puts them in one column and keeps only the last answer ([#3279](https://github.com/Tangerine-Community/Tangerine/issues/3279)). It is a warning only; saving is never blocked. Questions inside repeatable groups, and names in plain HTML, are not counted.
+- Fix: the duplicate question name warning goes away once the names are fixed; before, it stayed until the form was opened again.
 - Feature: Video capture: **Minimum Duration (seconds)**, as on audio recording. A new question starts at 5; an existing question stays without a minimum until one is set. It cannot be more than the max length (5 minutes when none is chosen). Needs the tangy-form release with `min-duration` on `tangy-video-capture`.
 
 ## v7.25.0

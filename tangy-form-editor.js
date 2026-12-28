@@ -327,8 +327,12 @@ class TangyFormEditor extends PolymerElement {
   }
 
   render(state) {
-    if (state.warningMessage) {
-      this.$.warning.innerHTML = state.warningMessage
+    const duplicates = state.print ? [] : this.findDuplicateVariableNames(state.items)
+    if (duplicates.length > 0) {
+      this.$.warning.innerHTML = `
+        <b>WARNING</b> Duplicate variable names detected:
+        ${duplicates.map(spellings => escapeHtml(spellings.join(' / '))).join(', ')}
+      `
       this.setAttribute('has-warning', '')
     } else {
       this.$.warning.innerHTML = '' 
@@ -666,20 +670,6 @@ class TangyFormEditor extends PolymerElement {
       onResubmit: this.shadowRoot.querySelector('#on-resubmit-editor juicy-ace-editor').value.replace(/"/g, '&#34;'),
       category: categoryValue
     }})
-    const duplicateVariableNames = this.findDuplicateVariableNames()
-    if (duplicateVariableNames.length > 0) {
-      this.store.dispatch({
-        type: 'WARN',
-        payload: `
-          <b>WARNING</b> Duplicate variables names detected: 
-            ${
-              duplicateVariableNames.length === 1 
-                ? duplicateVariableNames[0]
-                : duplicateVariableNames.join(', ')
-            }
-        `
-      })
-    }
     this.dispatchChangeEvent()
     this.dispatchSaveEvent()
   }
@@ -750,24 +740,26 @@ class TangyFormEditor extends PolymerElement {
     this.$.container.querySelector('#main-expansion-panel').opened=!this.$.container.querySelector('#main-expansion-panel').opened; 
   }
 
-  findDuplicateVariableNames() {
-    const containerEl = document.createElement('div')
-    document.body.appendChild(containerEl)
-    containerEl.innerHTML = this.formHtml
-    const tangyFormEl = containerEl.querySelector('tangy-form')
-    const meta = tangyFormEl.getMeta()
-    const variablesInfo = meta.items.reduce((variablesInfo, item) => {
-      for (let input of item.inputs) {
-        if (variablesInfo.names.includes(input.name)) {
-          variablesInfo.duplicateNames.push(input.name)
-        } else {
-          variablesInfo.names.push(input.name)
-        }
-      }
-      return variablesInfo
-    }, { names: [], duplicateNames: [] })
-    containerEl.remove()
-    return variablesInfo.duplicateNames
+  /**
+   * Finds question names used more than once in the form. Upper and lower case count as the same name.
+   * Reads the section templates without running them, and skips questions inside a repeatable group.
+   * @param {Array<{template: string}>} items the sections
+   * @returns {string[][]} for each duplicate, its different spellings
+   */
+  findDuplicateVariableNames(items = []) {
+    const found = new Map()
+    items.forEach(item => {
+      const template = document.createElement('template')
+      template.innerHTML = item.template
+      template.content.querySelectorAll('[name]').forEach(el => {
+        const name = el.getAttribute('name')
+        if (!name || !el.localName.includes('-')) return
+        if (el.parentElement && el.parentElement.closest('tangy-input-groups')) return
+        const key = name.toLowerCase()
+        found.set(key, [...(found.get(key) || []), name])
+      })
+    })
+    return [...found.values()].filter(names => names.length > 1).map(names => [...new Set(names)])
   }
 
 }
