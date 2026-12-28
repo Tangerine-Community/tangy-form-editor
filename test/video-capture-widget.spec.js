@@ -103,3 +103,68 @@ suite('tangy-video-capture-widget camera', () => {
     assert.isFalse(el.querySelector('tangy-video-capture').hasAttribute('no-video-constraints'))
   })
 })
+
+suite('tangy-video-capture-widget minimum duration', () => {
+  suiteSetup(() => { navigator.mediaDevices.getUserMedia = () => new Promise(() => {}) })
+  teardown(() => { stamped.forEach((host) => host.remove()); stamped = [] })
+
+  const widget = (attrs = '') =>
+    mount(`<tangy-video-capture-widget><tangy-video-capture name="v1"${attrs}></tangy-video-capture></tangy-video-capture-widget>`)
+  const saved = (el) => el.querySelector('tangy-video-capture').getAttribute('min-duration')
+
+  test('a new question starts at 5 seconds and writes min-duration', () => {
+    const el = document.createElement('tangy-video-capture-widget')
+    assert.equal(el.defaultConfig.minDuration, 5)
+    assert.include(el.downcast(el.defaultConfig), 'min-duration="5"')
+  })
+
+  test('an existing question without min-duration opens empty and is saved without a minimum', async () => {
+    const el = widget()
+    const formItem = await openEdit(el)
+    assert.equal(formItem.querySelector('[name=minDuration]').value, '')
+    await submit(formItem)
+    assert.equal(Number(saved(el)), 0)
+  })
+
+  test('the number typed is saved, and shown again when the question is opened', async () => {
+    const el = widget(' min-duration="7"')
+    const formItem = await openEdit(el)
+    assert.equal(formItem.querySelector('[name=minDuration]').value, '7')
+    formItem.querySelector('[name=minDuration]').value = '12'
+    await submit(formItem)
+    assert.equal(saved(el), '12')
+  })
+
+  const refused = async (attrs, min) => {
+    const el = widget(attrs)
+    const formItem = await openEdit(el)
+    formItem.querySelector('[name=minDuration]').value = min
+    let submitted = false
+    el.addEventListener('submit-input', () => { submitted = true })
+    formItem.clickedComplete()
+    await frames(20)
+    assert.isFalse(submitted)
+    assert.isTrue(formItem.querySelector('[name=minDuration]').invalid)
+  }
+
+  test('more than the max length is refused; the default max length is 300 seconds', async () => {
+    await refused('', '301')
+    await refused(' max-duration="900"', '901')
+  })
+
+  test('a negative number is refused', () => refused('', '-1'))
+
+  test('exactly the max length is accepted', async () => {
+    const el = widget(' max-duration="900"')
+    const formItem = await openEdit(el)
+    formItem.querySelector('[name=minDuration]').value = '900'
+    await submit(formItem)
+    assert.equal(saved(el), '900')
+  })
+
+  test('the print view shows the minimum', () => {
+    const el = document.createElement('tangy-video-capture-widget')
+    assert.include(el.renderPrint({ minDuration: 5 }), '<td>5s</td>')
+    assert.include(el.renderPrint({ minDuration: '' }), '<td>None</td>')
+  })
+})

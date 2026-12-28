@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased
+
+- Feature: Video capture: **Minimum Duration (seconds)**, as on audio recording. A new question starts at 5; an existing question stays without a minimum until one is set. It cannot be more than the max length (5 minutes when none is chosen). Needs the tangy-form release with `min-duration` on `tangy-video-capture`.
+
 ## v7.25.0
 
 - QR Code Scanner: fix: the **Hide output** box is now saved, shows ticked when the question is opened again, and can be unticked; before, it was never written to the form.

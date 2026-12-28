@@ -19,6 +19,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       ...this.defaultConfigAdvancedAttributes(),
       ...this.defaultConfigUnimplementedAttributes(),
       codec: 'video/webm;codecs=vp9,opus',
+      minDuration: 5,
       maxDuration: ''
     };
   }
@@ -32,6 +33,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       ...this.upcastAdvancedAttributes(config, element),
       ...this.upcastUnimplementedAttributes(config, element),
       ...element.getProps(),
+      minDuration: Number(element.getAttribute('min-duration')) || '',
       maxDuration: element.getAttribute('max-duration') || '',
       // frontCamera: element.hasAttribute('front-camera'),
       // noVideoConstraints: element.hasAttribute('no-video-constraints'),
@@ -51,6 +53,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
         ${config.recordAudio ? 'record-audio' : ""}
         ${config.noVideoConstraints ? 'no-video-constraints' : ""}
         ${config.codec ? `codec="${config.codec}"` : ""}
+        ${config.minDuration ? `min-duration="${config.minDuration}"` : ""}
         ${maxDurationAttribute(config.maxDuration)}
       >
       </tangy-video-capture>
@@ -67,6 +70,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       <tr><td><strong>Front-facing camera (films the person holding the tablet):</strong></td><td>${config.frontCamera}</td></tr>
       <tr><td><strong>RecordAudio:</strong></td><td>${config.recordAudio}</td></tr>
       <tr><td><strong>Codec:</strong></td><td>${config.codec}</td></tr>
+      <tr><td><strong>Min Duration:</strong></td><td>${config.minDuration ? `${config.minDuration}s` : 'None'}</td></tr>
       <tr><td><strong>Max Length:</strong></td><td>${config.maxDuration ? `${config.maxDuration / 60} min` : 'Default (5 min)'}</td></tr>
     </table>
     <hr/>
@@ -118,6 +122,12 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
                       ${config.recordAudio ? 'value="on"' : ''}>Record Audio
                   </tangy-toggle>
                   
+                  <tangy-input name="minDuration" type="number" label="Minimum Duration (seconds)"
+                    hint-text="A shorter recording is refused. Leave empty for no minimum."
+                    valid-if="!getValue('minDuration') || (Number(getValue('minDuration')) >= 0 && Number(getValue('minDuration')) <= (Number(getValue('maxDuration')) || 300))"
+                    error-text="Enter a number from 0 up to the max length in seconds"
+                    value="${config.minDuration || ''}">
+                  </tangy-input>
                   <tangy-select name="maxDuration" label="Max length"
                     hint-text="The max length sets the resolution and quality. The recording stops by itself at this length."
                     value="${config.maxDuration || ''}">
@@ -152,6 +162,7 @@ class TangyVideoCaptureWidget extends TangyBaseWidget {
       frontCamera: !!formEl.inputs.find(e=>e.name==='front-camera').value,
       recordAudio: !!formEl.inputs.find(e=>e.name==='record-audio').value,
       codec: config.codec,
+      minDuration: parseInt(formEl.querySelector('tangy-input[name="minDuration"]').value, 10) || '',
       maxDuration: formEl.querySelector('tangy-select[name="maxDuration"]').value || ''
     };
   }
