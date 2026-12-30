@@ -20,13 +20,14 @@ class TangyImageWidget extends TangyBaseWidget {
 
   upcast(config, element) {
     // @TODO We have to do that final thing for tangyIf because it's not declared a prop in TangyImage.props thus won't get picked up by TangyImage.getProps().
+    const img = element.querySelector("img");
     return {
       ...config,
       ...this.upcastCoreAttributes(config, element),
       ...this.upcastConditionalAttributes(config, element),
       ...this.upcastUnimplementedAttributes(config, element),
-      src: element.querySelector("img").getAttribute("src"),
-      width: element.querySelector("img").getAttribute("width"),
+      src: img ? img.getAttribute("src") : "",
+      width: img ? img.getAttribute("width") : "",
     };
   }
 
